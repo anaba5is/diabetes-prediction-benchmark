@@ -2,6 +2,8 @@
 
 Does a shallow neural network improve on logistic regression in a synthetic diabetes benchmark? On 154 held-out rows, the two models had similar discrimination and log loss. Giving both models two measurements from a glucose tolerance test improved average precision, with little difference between the models.
 
+*Fall 2025 team coursework, November 11 to December 4, 2025.*
+
 ![Two panels comparing logistic regression and a neural network on held-out synthetic data. The precision-recall curves overlap across most of the recall range. A calibration plot shows observed positive fractions against mean model scores.](results/holdout-evaluation.png)
 
 Larger points mark calibration bins with more test rows. The diagonal shows ideal calibration, and the horizontal reference line in the precision-recall panel shows test-set prevalence.
@@ -44,3 +46,12 @@ The last command regenerates the aggregate tables and figure in `results/`. Pass
 ## Data and scope
 
 This is a 2026 portfolio revision of the Fall 2025 team project *Enhancing Diabetes Prediction Accuracy*. This revision uses code written for the public release and Matthias Templ’s fully synthetic `SynthDiabetes2` data. Its outputs describe the synthetic benchmark and support no inference about clinical performance or real-population risk. [Dataset provenance](DATA_PROVENANCE.md)
+
+## Project timeline
+
+| Date | Milestone |
+| --- | --- |
+| November 11, 2025 | Date of the original neural-network code file |
+| November 20, 2025 | Date of the neural-network report |
+| December 4, 2025 | Date of the final team report |
+| November 26, 2026 | Published the independent R benchmark and synthetic-data results |
