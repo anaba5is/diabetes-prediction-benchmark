@@ -1,0 +1,22 @@
+name: R benchmark
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: '4.6.1'
+      - name: Install the synthetic data dependency
+        run: Rscript --vanilla -e 'install.packages("mlbench", repos = "https://cloud.r-project.org")'
+      - name: Check preprocessing and metric calculations
+        run: Rscript --vanilla tests/check_benchmark.R
+      - name: Rebuild the benchmark
+        run: Rscript --vanilla run_benchmark.R "$RUNNER_TEMP/diabetes-results"
