@@ -20,3 +20,5 @@ jobs:
         run: Rscript --vanilla tests/check_benchmark.R
       - name: Rebuild the benchmark
         run: Rscript --vanilla run_benchmark.R "$RUNNER_TEMP/diabetes-results"
+      - name: Cross-check held-out counts and both paired comparisons
+        run: Rscript --vanilla tests/check_results.R "$RUNNER_TEMP/diabetes-results"

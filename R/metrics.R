@@ -61,13 +61,30 @@ calibration_points <- function(outcome, scores) {
   }))
 }
 
-paired_intervals <- function(outcome, network, logistic, repetitions = 2000L) {
+# Both score vectors must follow the same held-out row order. A single draw
+# indexes the labels and both predictions, preserving their dependence.
+paired_differences <- function(outcome, candidate, reference, repetitions = 2000L) {
+  valid_scores <- function(scores) {
+    is.numeric(scores) && is.null(dim(scores)) && length(scores) == length(outcome) &&
+      all(is.finite(scores)) && all(scores >= 0 & scores <= 1)
+  }
+  if (!is.numeric(outcome) || !is.null(dim(outcome)) || !setequal(outcome, c(0L, 1L))) {
+    stop("Paired intervals require binary outcomes with both classes present.")
+  }
+  if (!valid_scores(candidate) || !valid_scores(reference)) {
+    stop("Expected one finite probability per held-out row for each comparison.")
+  }
+  if (!is.numeric(repetitions) || length(repetitions) != 1L || !is.finite(repetitions) ||
+      repetitions < 2 || repetitions != floor(repetitions)) {
+    stop("Expected an integer number of at least two bootstrap repetitions.")
+  }
+
   statistics <- function(rows) {
     labels <- outcome[rows]
     c(
-      average_precision = average_precision(labels, network[rows]) -
-        average_precision(labels, logistic[rows]),
-      log_loss = log_loss(labels, network[rows]) - log_loss(labels, logistic[rows])
+      average_precision = average_precision(labels, candidate[rows]) -
+        average_precision(labels, reference[rows]),
+      log_loss = log_loss(labels, candidate[rows]) - log_loss(labels, reference[rows])
     )
   }
 
@@ -82,8 +99,24 @@ paired_intervals <- function(outcome, network, logistic, repetitions = 2000L) {
   estimates <- statistics(seq_along(outcome))
   data.frame(
     metric = names(estimates),
-    network_minus_logistic = unname(estimates),
+    difference = unname(estimates),
     lower_95 = unname(percentiles[1L, ]),
     upper_95 = unname(percentiles[2L, ])
   )
+}
+
+paired_intervals <- function(outcome, network, logistic, repetitions = 2000L) {
+  result <- paired_differences(outcome, network, logistic, repetitions)
+  names(result)[names(result) == "difference"] <- "network_minus_logistic"
+  result
+}
+
+feature_intervals <- function(outcome, comparisons, repetitions = 2000L) {
+  full <- comparisons$all_predictors$scores
+  reduced <- comparisons$without_tolerance_test$scores
+  do.call(rbind, lapply(c("logistic", "neural_network"), function(model) {
+    result <- paired_differences(outcome, full[[model]], reduced[[model]], repetitions)
+    names(result)[names(result) == "difference"] <- "all_minus_without_tolerance_test"
+    cbind(model = model, result)
+  }))
 }

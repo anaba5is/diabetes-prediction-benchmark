@@ -47,6 +47,11 @@ for (file in names(tables)) {
   utils::write.csv(table, file.path(output, file), row.names = FALSE)
 }
 
+# Compare feature sets within each model on the same held-out labels.
+set.seed(3805L)
+feature_effects <- feature_intervals(test_outcome, comparisons)
+utils::write.csv(feature_effects, file.path(output, "paired-features.csv"), row.names = FALSE)
+
 split_summary <- data.frame(
   partition = c("train", "test"),
   rows = c(length(train_outcome), length(test_outcome)),
@@ -66,6 +71,7 @@ writeLines(c(
   sprintf("mlbench %s", utils::packageVersion("mlbench"))
 ), file.path(output, "runtime.txt"))
 
+plot_feature_differences(file.path(output, "paired-features.png"), feature_effects)
 primary <- comparisons$without_tolerance_test
 plot_evaluation(
   file.path(output, "holdout-evaluation.png"), test_outcome, primary$scores, primary$calibration
